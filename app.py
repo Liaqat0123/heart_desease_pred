@@ -2,132 +2,168 @@ import streamlit as st
 import pandas as pd
 import joblib
 
+# =========================
+# Page Configuration
+# =========================
+
 st.set_page_config(
     page_title="Heart Disease Prediction",
     page_icon="❤️",
     layout="wide"
 )
 
-# Professional UI Styling
+# =========================
+# Professional CSS Styling
+# =========================
+
 st.markdown("""
 <style>
 .block-container {
-    max-width: 1100px;
+    max-width: 1150px;
     padding-top: 2rem;
-    padding-bottom: 3rem;
-}
-
-.hero {
-    padding: 1.8rem 2rem;
-    border-radius: 18px;
-    background: linear-gradient(115deg, #123047, #176c77);
-    color: white;
-    margin-bottom: 1.5rem;
-}
-
-.hero h1 {
-    font-size: 2.3rem;
-    margin: 0 0 .4rem;
-    color: white;
-}
-
-.hero p {
-    margin: 0;
-    color: #d8f2f2;
-    font-size: 1.05rem;
-}
-
-.eyebrow {
-    font-size: .8rem;
-    letter-spacing: .13em;
-    font-weight: 700;
-    color: #b7e8e6;
+    padding-bottom: 2rem;
 }
 
 [data-testid="stForm"] {
-    border: 1px solid #81949b55;
-    border-radius: 16px;
-    padding: 1.5rem;
+    border: 1px solid #78909c55;
+    border-radius: 18px;
+    padding: 25px;
 }
 
-.stButton button,
 [data-testid="stFormSubmitButton"] button {
-    border-radius: 10px;
+    background: linear-gradient(90deg, #007f86, #005c70);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 17px;
     font-weight: 600;
+    padding: 12px;
 }
+
+[data-testid="stFormSubmitButton"] button:hover {
+    background: #005c70;
+    color: white;
+}
+
+h1, h2, h3 {
+    font-weight: 700;
+}
+
+.footer {
+    text-align: center;
+    color: #8799a5;
+    padding: 15px;
+    font-size: 14px;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
-# Load trained model, scaler and feature columns
+# =========================
+# Load Trained Model
+# =========================
+
 model = joblib.load("knn_heart_model.pkl")
 scaler = joblib.load("heart_scaler.pkl")
 expected_columns = joblib.load("heart_columns.pkl")
 
-# Heart Illustration and Header
-st.markdown("""
-<div class="hero"
-     style="display:flex;align-items:center;
-     justify-content:space-between;gap:1rem;overflow:hidden;">
+# =========================
+# Heart Illustration
+# =========================
 
-    <div style="flex:1;min-width:0;">
-        <div class="eyebrow">
-            MACHINE LEARNING · HEALTHCARE
-        </div>
-        <h1>Heart Disease Prediction</h1>
-        <p>
-            Enter the clinical measurements below
-            to generate a model prediction.
-        </p>
-    </div>
+heart_svg = """
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 240 200">
 
-    <svg viewBox="0 0 180 150"
-         role="img"
-         aria-label="Heart and ECG illustration"
-         style="width:clamp(80px,22vw,180px);flex-shrink:0;">
+<circle cx="120" cy="100" r="90"
+        fill="#e5f5f7"/>
 
-        <circle cx="90" cy="75" r="68"
-                fill="#ffffff" opacity="0.08"/>
+<circle cx="120" cy="100" r="75"
+        fill="#c9e9ed"/>
 
-        <circle cx="90" cy="75" r="56"
-                fill="#ffffff" opacity="0.08"/>
+<path d="M120 163
+C100 143 38 102 38 65
+C38 23 90 16 120 52
+C150 16 202 23 202 65
+C202 102 140 143 120 163Z"
+fill="#ef476f"/>
 
-        <path d="M90 126
-                 C77 113 30 84 30 53
-                 C30 23 68 17 90 44
-                 C112 17 150 23 150 53
-                 C150 84 103 113 90 126Z"
-              fill="#ff7585"/>
+<path d="M48 94 H83 L96 73
+L110 118 L127 61
+L142 94 H190"
+fill="none"
+stroke="white"
+stroke-width="7"
+stroke-linecap="round"
+stroke-linejoin="round"/>
 
-        <path d="M43 74 H65 L75 59 L86 92
-                 L99 48 L111 74 H137"
-              fill="none"
-              stroke="#ffffff"
-              stroke-width="5"
-              stroke-linecap="round"
-              stroke-linejoin="round"/>
-    </svg>
+</svg>
+"""
 
-</div>
-""", unsafe_allow_html=True)
+# =========================
+# Professional Header
+# =========================
+
+header_left, header_right = st.columns([3, 1])
+
+with header_left:
+    st.markdown(
+        "**MACHINE LEARNING | HEALTHCARE**"
+    )
+
+    st.title("Heart Disease Prediction")
+
+    st.markdown(
+        "An intelligent machine learning system "
+        "for heart disease prediction using "
+        "clinical measurements."
+    )
+
+with header_right:
+    st.image(heart_svg, width=180)
+
+st.divider()
+
+# =========================
+# Information Section
+# =========================
 
 st.info(
     "Educational ML demonstration only. "
-    "This is not a medical diagnosis or a substitute "
-    "for professional advice."
+    "This application is not a medical diagnosis "
+    "or a substitute for professional medical advice."
 )
 
+# =========================
 # Patient Information Form
+# =========================
+
 with st.form("heart_inputs"):
 
     st.subheader("Patient Information")
+
+    st.caption(
+        "Enter the following clinical measurements "
+        "to generate a prediction."
+    )
+
+    st.divider()
 
     left, right = st.columns(2)
 
     with left:
 
-        age = st.slider("Age", 18, 100, 40)
+        st.markdown("### Personal & Clinical Details")
 
-        sex = st.selectbox("Sex", ["M", "F"])
+        age = st.slider(
+            "Age",
+            18, 100, 40
+        )
+
+        sex = st.selectbox(
+            "Sex",
+            ["M", "F"]
+        )
 
         chest_pain = st.selectbox(
             "Chest Pain Type",
@@ -146,6 +182,8 @@ with st.form("heart_inputs"):
 
     with right:
 
+        st.markdown("### Medical Measurements")
+
         fasting_bs = st.selectbox(
             "Fasting Blood Sugar > 120 mg/dL",
             [0, 1]
@@ -157,7 +195,7 @@ with st.form("heart_inputs"):
         )
 
         max_hr = st.slider(
-            "Max Heart Rate",
+            "Maximum Heart Rate",
             60, 220, 150
         )
 
@@ -176,12 +214,17 @@ with st.form("heart_inputs"):
             ["Up", "Flat", "Down"]
         )
 
+    st.divider()
+
     submitted = st.form_submit_button(
         "Predict Heart Disease Risk",
         use_container_width=True
     )
 
+# =========================
 # Prediction Logic
+# =========================
+
 if submitted:
 
     raw_input = {
@@ -210,30 +253,43 @@ if submitted:
 
     prediction = model.predict(scaled_input)[0]
 
+    # =========================
+    # Prediction Result
+    # =========================
+
+    st.divider()
+
     st.subheader("Prediction Result")
 
     if prediction == 1:
+
         st.error(
-            "Model prediction: High risk of heart disease"
+            "Model Prediction: High Risk of Heart Disease"
         )
+
     else:
+
         st.success(
-            "Model prediction: Low risk of heart disease"
+            "Model Prediction: Low Risk of Heart Disease"
         )
 
     st.caption(
-        "A low-risk prediction does not rule out heart disease. "
-        "Consult a qualified healthcare professional "
-        "for medical assessment."
+        "This is a machine learning prediction, "
+        "not a medical diagnosis. A low-risk result "
+        "does not rule out heart disease."
     )
 
+# =========================
 # Copyright Footer
+# =========================
+
 st.divider()
 
 st.markdown("""
-<div style="text-align:center;
-            color:#81949b;
-            font-size:0.9rem;">
-    © 2026 Muhammad Liaqat | Heart Disease Prediction System
+<div class="footer">
+    © 2026 Muhammad Liaqat
+    | Heart Disease Prediction System
+    <br>
+    Developed using Python, Streamlit & Machine Learning
 </div>
 """, unsafe_allow_html=True)
