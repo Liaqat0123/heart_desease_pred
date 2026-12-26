@@ -10,12 +10,18 @@ st.set_page_config(
 )
 
 # Dashboard styling
+# Dashboard styling
 st.markdown("""
 <style>
-.block-container {
+.block-container,
+[data-testid="stMainBlockContainer"] {
     max-width: 1150px;
-    padding-top: 2rem;
+    padding-top: 4.5rem !important;
     padding-bottom: 2rem;
+}
+
+[data-testid="stHeader"] {
+    background: transparent;
 }
 
 [data-testid="stForm"] {
@@ -33,11 +39,6 @@ st.markdown("""
     font-weight: 700;
 }
 
-[data-testid="stFormSubmitButton"] button:hover {
-    background: #075985;
-    color: white;
-}
-
 [data-testid="stFormSubmitButton"] button p {
     color: white;
 }
@@ -46,17 +47,18 @@ st.markdown("""
     border-radius: 14px;
 }
 
-[data-testid="stMetric"] {
-    border: 1px solid #94a3b855;
-    border-radius: 14px;
-    padding: 1rem;
-}
-
 .footer {
     text-align: center;
     color: #8494a7;
     font-size: 14px;
     padding: 1rem;
+}
+
+@media (max-width: 768px) {
+    .block-container,
+    [data-testid="stMainBlockContainer"] {
+        padding-top: 4rem !important;
+    }
 }
 </style>
 """, unsafe_allow_html=True)
@@ -104,25 +106,23 @@ heart_svg = """
 """
 
 # Dashboard header
+# Dashboard header
 header_left, header_right = st.columns([3, 1], gap="large")
 
 with header_left:
-    st.caption("HEARTCARE AI  /  HEALTHCARE MACHINE LEARNING")
+    st.markdown("**HEARTCARE AI**")
     st.title("Heart Disease Prediction")
+    st.caption("Healthcare • Machine Learning")
+
     st.write(
-        "Enter clinical measurements to generate a "
-        "prediction using the trained KNN model."
+        "Enter clinical measurements to generate "
+        "a prediction using the trained KNN model."
     )
 
 with header_right:
     st.image(heart_svg, use_container_width=True)
 
 st.divider()
-
-st.info(
-    "Educational demonstration only. This application "
-    "does not provide a medical diagnosis."
-)
 
 # Patient input form
 with st.form("heart_inputs"):
