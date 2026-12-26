@@ -79,3 +79,11 @@ if submitted:
 
 st.divider()
 st.caption("Heart Disease Prediction · KNN model · Educational project")
+
+
+st.markdown("""
+    <hr>
+    <div style="text-align: center; color: gray;">
+        © 2026 Muhammad Liaqat | Heart Disease Prediction System
+    </div>
+""", unsafe_allow_html=True)
