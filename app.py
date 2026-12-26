@@ -2,260 +2,174 @@ import streamlit as st
 import pandas as pd
 import joblib
 
-# =========================
-# Page Configuration
-# =========================
-
+# Page configuration
 st.set_page_config(
     page_title="HeartCare AI",
     page_icon="❤️",
     layout="wide"
 )
 
-# =========================
-# Professional Dashboard CSS
-# =========================
-
+# Dashboard styling
 st.markdown("""
 <style>
-
 .block-container {
-    max-width: 1200px;
-    padding-top: 1.5rem;
+    max-width: 1150px;
+    padding-top: 2rem;
     padding-bottom: 2rem;
 }
 
-[data-testid="stAppViewContainer"] {
-    background: #f1f5f9;
-    color: #17324d;
-}
-
-[data-testid="stHeader"] {
-    background: transparent;
-}
-
-h1, h2, h3, p, label {
-    color: #17324d;
-}
-
-.hero {
-    background: linear-gradient(120deg, #09243d, #075b70, #008b91);
-    padding: 35px;
-    border-radius: 24px;
-    box-shadow: 0 12px 30px rgba(0, 65, 85, 0.20);
-    margin-bottom: 22px;
-}
-
-.hero-tag {
-    color: #a5f3fc;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 3px;
-}
-
-.hero-title {
-    color: white;
-    font-size: clamp(30px, 4vw, 52px);
-    font-weight: 800;
-    line-height: 1.15;
-    margin: 14px 0;
-}
-
-.hero-description {
-    color: #d5f4f6;
-    font-size: 17px;
-    line-height: 1.6;
-}
-
-.section-label {
-    font-size: 13px;
-    font-weight: 700;
-    color: #087f8c;
-    letter-spacing: 2px;
-    margin-bottom: 10px;
-}
-
 [data-testid="stForm"] {
-    background: white;
-    border: 1px solid #dbe5ed;
+    border: 1px solid #94a3b855;
     border-radius: 20px;
-    padding: 25px;
-    box-shadow: 0 5px 20px rgba(15, 40, 60, 0.06);
+    padding: 1.5rem;
 }
 
 [data-testid="stFormSubmitButton"] button {
-    background: linear-gradient(90deg, #007f86, #005b78);
+    background: linear-gradient(100deg, #087f8c, #075985);
     color: white;
     border: none;
     border-radius: 12px;
-    min-height: 52px;
-    font-size: 17px;
+    min-height: 3.2rem;
     font-weight: 700;
-    transition: all 0.2s ease;
 }
 
 [data-testid="stFormSubmitButton"] button:hover {
-    background: #006b80;
+    background: #075985;
     color: white;
-    transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(0, 100, 120, 0.25);
 }
 
-[data-baseweb="select"] > div {
-    border-radius: 10px;
+[data-testid="stFormSubmitButton"] button p {
+    color: white;
 }
 
-[data-testid="stNumberInput"] input {
-    border-radius: 10px;
+[data-testid="stAlert"] {
+    border-radius: 14px;
 }
 
-.result-card {
-    padding: 24px;
-    border-radius: 18px;
-    margin: 15px 0;
+[data-testid="stMetric"] {
+    border: 1px solid #94a3b855;
+    border-radius: 14px;
+    padding: 1rem;
 }
 
 .footer {
     text-align: center;
-    color: #64748b;
+    color: #8494a7;
     font-size: 14px;
-    padding: 22px 0;
+    padding: 1rem;
 }
-
 </style>
 """, unsafe_allow_html=True)
 
-# =========================
-# Load Existing Model
-# =========================
-
+# Load existing model and preprocessing files
 model = joblib.load("knn_heart_model.pkl")
 scaler = joblib.load("heart_scaler.pkl")
 expected_columns = joblib.load("heart_columns.pkl")
 
-# =========================
-# HeartCare AI Header
-# =========================
-
-st.markdown(
-    '<div class="hero">'
-    '<div class="hero-tag">HEARTCARE AI · HEALTHCARE ML</div>'
-    '<div class="hero-title">Heart Disease Prediction</div>'
-    '<div class="hero-description">'
-    'Machine learning powered clinical prediction dashboard.'
-    '</div></div>',
-    unsafe_allow_html=True
-)
-
-# =========================
-# Heart Illustration
-# =========================
-
+# Heart illustration
 heart_svg = """
 <svg xmlns="http://www.w3.org/2000/svg"
-     viewBox="0 0 500 230">
-
-<defs>
-    <linearGradient id="heart" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#ff6685"/>
-        <stop offset="100%" stop-color="#d91d4b"/>
+     viewBox="0 0 300 220">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%"
+                    x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0e7490"/>
+      <stop offset="100%" stop-color="#164e63"/>
     </linearGradient>
-</defs>
+    <linearGradient id="heart" x1="0%" y1="0%"
+                    x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+  </defs>
 
-<circle cx="250" cy="110" r="98" fill="#dff3f5"/>
-<circle cx="250" cy="110" r="80" fill="#c6e8eb"/>
+  <rect width="300" height="220" rx="24" fill="url(#bg)"/>
+  <circle cx="150" cy="110" r="87"
+          fill="#ffffff" opacity=".08"/>
+  <circle cx="150" cy="110" r="70"
+          fill="#ffffff" opacity=".09"/>
 
-<path d="M250 185
-C225 160 155 117 155 70
-C155 20 215 15 250 60
-C285 15 345 20 345 70
-C345 117 275 160 250 185Z"
-fill="url(#heart)"/>
+  <path d="M150 177
+           C130 157 70 120 70 80
+           C70 37 120 29 150 66
+           C180 29 230 37 230 80
+           C230 120 170 157 150 177Z"
+        fill="url(#heart)"/>
 
-<path d="M165 105 H208 L222 82
-L240 140 L263 65 L282 105 H335"
-fill="none" stroke="white"
-stroke-width="7" stroke-linecap="round"
-stroke-linejoin="round"/>
-
+  <path d="M81 105 H115 L128 83 L144 133
+           L163 70 L180 105 H219"
+        fill="none" stroke="white" stroke-width="6"
+        stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
 """
 
-# =========================
-# Dashboard Introduction
-# =========================
+# Dashboard header
+header_left, header_right = st.columns([3, 1], gap="large")
 
-left_header, right_header = st.columns([2, 1])
-
-with left_header:
-    st.markdown(
-        '<div class="section-label">CLINICAL DASHBOARD</div>',
-        unsafe_allow_html=True
-    )
-    st.subheader("Patient Risk Assessment")
+with header_left:
+    st.caption("HEARTCARE AI  /  HEALTHCARE MACHINE LEARNING")
+    st.title("Heart Disease Prediction")
     st.write(
-        "Enter the patient's clinical information below "
-        "to generate a machine learning prediction."
+        "Enter clinical measurements to generate a "
+        "prediction using the trained KNN model."
     )
 
-with right_header:
+with header_right:
     st.image(heart_svg, use_container_width=True)
 
+st.divider()
+
 st.info(
-    "Educational ML demonstration only. "
-    "Not a substitute for professional medical diagnosis."
+    "Educational demonstration only. This application "
+    "does not provide a medical diagnosis."
 )
 
-# =========================
-# Patient Input Form
-# =========================
-
+# Patient input form
 with st.form("heart_inputs"):
-
-    st.subheader("Patient Information")
-    st.caption("Complete all clinical inputs before prediction.")
-
-    st.divider()
+    st.subheader("Patient Assessment")
+    st.caption("Complete the clinical inputs, then run the prediction.")
 
     left, right = st.columns(2, gap="large")
 
     with left:
+        st.markdown("#### 01 · Patient Details")
 
-        st.markdown("### Personal & Clinical Details")
+        age = st.slider("Age (years)", 18, 100, 40)
 
-        age = st.slider(
-            "Age (Years)", 18, 100, 40
-        )
-
-        sex = st.selectbox(
-            "Sex", ["M", "F"]
-        )
+        sex = st.selectbox("Sex", ["M", "F"])
 
         chest_pain = st.selectbox(
             "Chest Pain Type",
             ["ATA", "NAP", "TA", "ASY"],
-            help="ATA: Atypical angina, NAP: Non-anginal pain, "
-                 "TA: Typical angina, ASY: Asymptomatic."
+            format_func=lambda x: {
+                "ATA": "Atypical Angina",
+                "NAP": "Non-Anginal Pain",
+                "TA": "Typical Angina",
+                "ASY": "Asymptomatic"
+            }[x]
         )
 
         resting_bp = st.number_input(
             "Resting Blood Pressure (mm Hg)",
-            80, 200, 120
+            min_value=80,
+            max_value=200,
+            value=120
         )
 
         cholesterol = st.number_input(
             "Cholesterol (mg/dL)",
-            100, 600, 200
+            min_value=100,
+            max_value=600,
+            value=200
         )
 
     with right:
-
-        st.markdown("### Medical Measurements")
+        st.markdown("#### 02 · Clinical Measurements")
 
         fasting_bs = st.selectbox(
             "Fasting Blood Sugar > 120 mg/dL",
             [0, 1],
-            help="0 = No, 1 = Yes"
+            format_func=lambda x: "Yes" if x == 1 else "No"
         )
 
         resting_ecg = st.selectbox(
@@ -270,12 +184,13 @@ with st.form("heart_inputs"):
 
         exercise_angina = st.selectbox(
             "Exercise-Induced Angina",
-            ["Y", "N"]
+            ["Y", "N"],
+            format_func=lambda x: "Yes" if x == "Y" else "No"
         )
 
         oldpeak = st.slider(
             "Oldpeak (ST Depression)",
-            0.0, 6.0, 1.0
+            0.0, 6.0, 1.0, 0.1
         )
 
         st_slope = st.selectbox(
@@ -286,16 +201,12 @@ with st.form("heart_inputs"):
     st.divider()
 
     submitted = st.form_submit_button(
-        "Analyze Heart Disease Risk",
+        "Analyze Prediction",
         use_container_width=True
     )
 
-# =========================
-# Existing Prediction Logic
-# =========================
-
+# Prediction logic
 if submitted:
-
     raw_input = {
         "Age": age,
         "RestingBP": resting_bp,
@@ -317,69 +228,39 @@ if submitted:
             input_df[col] = 0
 
     input_df = input_df[expected_columns]
-
     scaled_input = scaler.transform(input_df)
     prediction = model.predict(scaled_input)[0]
 
+    # Native Streamlit result display
     st.divider()
     st.subheader("Prediction Analysis")
 
     if prediction == 1:
-
-        st.markdown("""
-        <div class="result-card"
-             style="background:#fff1f2;
-                    border:1px solid #fda4af;
-                    border-left:6px solid #dc2626;">
-
-            <h2 style="color:#b91c1c;">
-                Higher Risk Prediction
-            </h2>
-
-            <p style="color:#7f1d1d;">
-                The trained model predicts the positive
-                heart disease class for these inputs.
-            </p>
-
-        </div>
-        """, unsafe_allow_html=True)
-
+        st.error("**Positive prediction**")
+        st.write(
+            "The model predicts the heart disease "
+            "positive class for these inputs."
+        )
     else:
-
-        st.markdown("""
-        <div class="result-card"
-             style="background:#ecfdf5;
-                    border:1px solid #86efac;
-                    border-left:6px solid #16a34a;">
-
-            <h2 style="color:#15803d;">
-                Lower Risk Prediction
-            </h2>
-
-            <p style="color:#14532d;">
-                The trained model predicts the negative
-                heart disease class for these inputs.
-            </p>
-
-        </div>
-        """, unsafe_allow_html=True)
+        st.success("**Negative prediction**")
+        st.write(
+            "The model predicts the heart disease "
+            "negative class for these inputs."
+        )
 
     st.caption(
-        "This result is an educational model prediction, "
-        "not a medical diagnosis. A negative prediction "
-        "does not rule out heart disease."
+        "This is an educational model prediction, not a "
+        "medical diagnosis. A negative prediction does "
+        "not rule out heart disease."
     )
 
-# =========================
-# Copyright Footer
-# =========================
-
+# Copyright footer
 st.divider()
-
-st.markdown("""
-<div class="footer">
-    <strong>HeartCare AI</strong><br>
-    © 2026 Muhammad Liaqat<br>
-    Machine Learning · Healthcare Analytics
-</div>
-""", unsafe_allow_html=True)
+st.markdown(
+    '<div class="footer">'
+    '<strong>HeartCare AI</strong><br>'
+    '© 2026 Muhammad Liaqat<br>'
+    'Machine Learning · Healthcare Analytics'
+    '</div>',
+    unsafe_allow_html=True
+)
